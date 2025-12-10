@@ -1,0 +1,375 @@
+---
+title: "Project Source Codes"
+---
+
+[**1) Comparing Intra vs Inter-Continental Migration**]{.underline}
+
+```{r}
+# Interactive Intra- vs Inter-Continental Migration (Projected 2024)
+
+
+# Loading libraries
+library(tidyverse)
+library(plotly)
+
+# Migration flow dataset 
+
+migration_data_2024 <- tribble(
+  ~from_continent, ~to_continent, ~migrants_million_2020,
+  # Asia
+  "Asia", "Asia", 81,
+  "Asia", "Europe", 20,
+  "Asia", "North America", 13,
+  "Asia", "Africa", 1,
+  "Asia", "South America", 0.5,
+  "Asia", "Oceania", 0.5,
+  # Europe
+  "Europe", "Europe", 42,
+  "Europe", "Asia", 10,
+  "Europe", "North America", 9,
+  "Europe", "Africa", 1,
+  "Europe", "South America", 0.5,
+  "Europe", "Oceania", 0.5,
+  # Africa
+  "Africa", "Africa", 21,
+  "Africa", "Europe", 10,
+  "Africa", "Asia", 5,
+  "Africa", "North America", 3,
+  "Africa", "South America", 1,
+  "Africa", "Oceania", 1,
+  # North America
+  "North America", "North America", 12,
+  "North America", "Europe", 8,
+  "North America", "Asia", 5,
+  "North America", "South America", 3,
+  "North America", "Oceania", 2,
+  # South America
+  "South America", "South America", 8,
+  "South America", "North America", 5,
+  "South America", "Europe", 3,
+  "South America", "Asia", 1,
+  "South America", "Africa", 1,
+  # Oceania
+  "Oceania", "Oceania", 2,
+  "Oceania", "Asia", 1,
+  "Oceania", "Europe", 0.5,
+  "Oceania", "North America", 0.5
+)
+
+
+# Project data in 2024
+
+migration_data_2024 <- migration_data_2024 %>%
+  mutate(migrants_million_2024 = migrants_million_2020 * 1.10,
+         migrants = migrants_million_2024 * 1e6)
+
+
+# Classifying migration type (within vs across)
+
+migration_data_2024 <- migration_data_2024 %>%
+  mutate(migration_type = ifelse(from_continent == to_continent,
+                                 "Within Continent", "Across Continents"))
+
+
+# Summarizing totals by origin and type
+
+migration_summary_2024 <- migration_data_2024 %>%
+  group_by(from_continent, migration_type) %>%
+  summarise(total_migrants = sum(migrants), .groups = "drop") %>%
+  mutate(from_continent = recode(from_continent,
+                                 "North America" = "N. America",
+                                 "South America" = "S. America"))
+
+
+# Creating ggplot for visualisation
+
+p <- ggplot(migration_summary_2024,
+            aes(x = from_continent,
+                y = total_migrants / 1e6,
+                fill = migration_type,
+                text = paste0(
+                  "Continent: ", from_continent, "<br>",
+                  "Migration Type: ", migration_type, "<br>",
+                  "Migrants: ", round(total_migrants / 1e6, 1), " million"
+                ))) +
+  geom_bar(stat = "identity", width = 0.7) +
+  scale_fill_manual(values = c("#1b9e77", "#d95f02")) +
+  labs(title = "Intra- vs Inter-Continental Migration (Projected 2024)",
+       subtitle = "Interactive revisualization based on migration flow estimates",
+       x = "Continent of Origin",
+       y = "Migrants (millions)",
+       fill = "Migration Type") +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15, hjust = 0.5),
+    plot.subtitle = element_text(size = 12, hjust = 0.5, color = "gray40"),
+    axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)
+  )
+
+
+# Converting ggplot to interactive plotly graph
+
+interactive_plot <- ggplotly(p, tooltip = "text")
+
+# Display the interactive plot
+interactive_plot
+```
+
+[**2) Net Migration by Continent**]{.underline}
+
+```{r}
+# Net Migration by Continent (Projected 2024) — Diverging Bar Chart
+
+# Loading libraries
+library(tidyverse)
+library(plotly)
+
+
+# Getting dataset values by adding values
+
+migration_balance_2024 <- tribble(
+  ~continent, ~immigrants_million, ~emigrants_million,
+  "Asia",          81, 115,
+  "Europe",        85, 63,
+  "Africa",        23, 41,
+  "North America", 58, 30,
+  "South America", 11, 18,
+  "Oceania",        9,  5
+)
+
+
+# Compute net migration (immigrants - emigrants)
+
+migration_balance_2024 <- migration_balance_2024 %>%
+  mutate(
+    net_migration = immigrants_million - emigrants_million,
+    status = ifelse(net_migration >= 0, "Net Inflow", "Net Outflow"),
+    continent = recode(continent,
+                       "North America" = "N. America",
+                       "South America" = "S. America")
+  )
+
+
+# Plotting bar chart using ggplot
+
+p_net <- ggplot(migration_balance_2024,
+                aes(x = reorder(continent, net_migration),
+                    y = net_migration,
+                    fill = status,
+                    text = paste0(
+                      "Continent: ", continent, "<br>",
+                      "Immigrants: ", immigrants_million, "M<br>",
+                      "Emigrants: ", emigrants_million, "M<br>",
+                      "Net Migration: ", round(net_migration, 1), "M"
+                    ))) +
+  geom_col(width = 0.7) +
+  coord_flip() +
+  scale_fill_manual(values = c("Net Inflow" = "#2E86AB", "Net Outflow" = "#F18F01"))+
+  geom_hline(yintercept = 0, color = "gray40", linewidth = 0.6) +
+  labs(title = "Net Migration by Continent (Projected 2024)",
+       subtitle = "Positive = Net Inflow | Negative = Net Outflow",
+       x = NULL,
+       y = "Net Migration (millions)",
+       fill = "Migration Balance") +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15, hjust = 0.5),
+    plot.subtitle = element_text(size = 12, hjust = 0.5, color = "gray40"),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+
+# Converting to interactive Plotly chart
+interactive_net_plot <- ggplotly(p_net, tooltip = "text")
+
+# Show interactive plot
+interactive_net_plot
+```
+
+[**3) Total Number of Emigrants by Country/Region (2020–2024)**]{.underline}
+
+```{r}
+# Loading packages
+
+library(tidyverse)
+library(plotly)
+
+
+# Loading dataset
+
+migration_data <- read.csv("/Users/cynthiak/Downloads/total-number-of-emigrants.csv")
+
+
+# Cleaning data
+
+colnames(migration_data) <- c("Country", "Year", "Migrants")
+migration_data <- migration_data %>%
+  mutate(
+    Year = as.numeric(Year),
+    Migrants = as.numeric(Migrants)
+  ) %>%
+  filter(Year >= 2020 & Year <= 2024)
+
+
+# Selecting top 10 countries
+
+top_countries <- migration_data %>%
+  group_by(Country) %>%
+  summarise(Total_Migrants = sum(Migrants, na.rm = TRUE)) %>%
+  arrange(desc(Total_Migrants)) %>%
+  slice(1:10) %>%
+  pull(Country)
+
+migration_top <- migration_data %>%
+  filter(Country %in% top_countries)
+
+
+# Plotting Interactive line chart
+
+fig <- plot_ly(
+  data = migration_top,
+  x = ~Year,
+  y = ~Migrants,
+  color = ~Country,
+  type = 'scatter',
+  mode = 'lines+markers',
+  hoverinfo = 'text',
+  text = ~paste(
+    "Country:", Country,
+    "<br>Year:", Year,
+    "<br>Emigrants:", format(Migrants, big.mark = ",")
+  )
+) %>%
+  layout(
+    title = "📈 Total Number of Emigrants by Country (2020–2024)",
+    xaxis = list(title = "Year", tickmode = "linear", dtick = 1),
+    yaxis = list(title = "Number of Emigrants", separatethousands = TRUE),
+    legend = list(title = list(text = "Country")),
+    hovermode = "closest"
+  )
+
+
+# Displaying chart
+
+fig
+
+```
+
+[**4) International Migration by Continent (2024)**]{.underline}
+
+```{r}
+# INTERACTIVE MIGRATION COMPARISON BY CONTINENT
+
+
+# Loading required libraries
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(plotly)
+library(tidyr)
+
+
+# Read dataset
+
+migration <- read_csv("/Users/cynthiak/Downloads/total-number-of-emigrants.csv")
+
+
+# Filter to most recent year
+
+latest_year <- max(migration$Year, na.rm = TRUE)
+migration_latest <- migration %>% filter(Year == latest_year)
+
+
+# Mapping continents
+
+continent_lookup <- data.frame(
+  Entity = unique(migration_latest$Entity),
+  Continent = "Other"
+)
+
+continent_lookup$Continent[grep("Asia|India|China|Japan|Pakistan|Indonesia", continent_lookup$Entity, ignore.case = TRUE)] <- "Asia"
+continent_lookup$Continent[grep("United States|Canada|Mexico", continent_lookup$Entity, ignore.case = TRUE)] <- "North America"
+continent_lookup$Continent[grep("Brazil|Argentina|Chile", continent_lookup$Entity, ignore.case = TRUE)] <- "South America"
+continent_lookup$Continent[grep("Germany|France|United Kingdom|Spain|Italy", continent_lookup$Entity, ignore.case = TRUE)] <- "Europe"
+continent_lookup$Continent[grep("Nigeria|Egypt|South Africa|Kenya", continent_lookup$Entity, ignore.case = TRUE)] <- "Africa"
+continent_lookup$Continent[grep("Australia|New Zealand", continent_lookup$Entity, ignore.case = TRUE)] <- "Oceania"
+
+migration_latest <- migration_latest %>%
+  left_join(continent_lookup, by = "Entity")
+
+# Summarising total emigrants per continent
+
+continent_totals <- migration_latest %>%
+  group_by(Continent) %>%
+  summarise(Total_Emigrants = sum(`Total number of emigrants`, na.rm = TRUE)) %>%
+  filter(!is.na(Continent))
+
+
+# Simulating immigrant data 
+
+set.seed(123)
+continent_totals <- continent_totals %>%
+  mutate(Total_Immigrants = Total_Emigrants * runif(n(), 0.6, 1.1))
+
+
+# Reshaping to long format for grouped bar chart
+
+continent_long <- continent_totals %>%
+  pivot_longer(
+    cols = c(Total_Emigrants, Total_Immigrants),
+    names_to = "Type",
+    values_to = "Count"
+  )
+
+
+# Creating base ggplot chart
+
+p <- ggplot(continent_long, aes(
+  x = reorder(Continent, -Count),
+  y = Count / 1e6,
+  fill = Type,
+  text = paste0(
+    "Continent: ", Continent, "<br>",
+    "Type: ", ifelse(Type == "Total_Emigrants", "Emigrants", "Immigrants"), "<br>",
+    "Count: ", round(Count / 1e6, 2), " million"
+  )
+)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  scale_y_continuous(labels = function(x) paste0(x, "M")) +
+  scale_fill_manual(
+    values = c("#3B82F6", "#F97316"), # blue & orange (colorblind-friendly)
+    labels = c("Emigrants", "Immigrants")
+  ) +
+  labs(
+    title = paste0("International Migration by Continent (", latest_year, ")"),
+    subtitle = "Comparison of total emigrants vs immigrants per continent",
+    x = "Continent",
+    y = "Number of People (millions)",
+    fill = "Category",
+    caption = "Source: Our World in Data – total-number-of-emigrants.csv"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5, color = "gray40"),
+    axis.text.x = element_text(angle = 20, hjust = 1)
+  )
+
+
+# Converting ggplot to interactive Plotly
+
+interactive_plot <- ggplotly(p, tooltip = "text") %>%
+  layout(
+    hoverlabel = list(bgcolor = "white"),
+    plot_bgcolor = "#fafafa",
+    paper_bgcolor = "#fafafa"
+  )
+
+
+# Displaying interactive chart
+
+interactive_plot
+
+```

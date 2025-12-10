@@ -1,0 +1,122 @@
+############################################
+# RQ3 – Clustering Solar Installations
+############################################
+
+rm(list = ls())
+
+library(ggplot2)
+library(RColorBrewer)
+library(plotly)
+library(htmlwidgets)
+
+# 2. Load data -----------------------------------------------------------
+
+solar <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv")
+str(solar)
+
+# 3. Select numeric clustering features ----------------------------------
+
+numeric_vars <- c("acres",
+                  "distance_to_substation__miles__gtet_100_max_voltage",
+                  "distance_to_substation__miles__caiso",
+                  "shape__area",
+                  "shape__length")
+
+solar_num <- solar[, numeric_vars]
+solar_num <- na.omit(solar_num)
+
+# 4. Standardize features -------------------------------------------------
+
+solar_scaled <- scale(solar_num)
+
+# 5. Elbow method ---------------------------------------------------------
+
+set.seed(123)
+max_k <- 10
+wss <- numeric(max_k)
+
+for (k in 1:max_k) {
+  km_tmp <- kmeans(solar_scaled, centers = k, nstart = 25)
+  wss[k] <- km_tmp$tot.withinss
+}
+
+plot(1:max_k, wss, type = "b",
+     xlab = "Number of clusters (k)",
+     ylab = "Total within-cluster sum of squares",
+     main = "Elbow Plot for K-means (RQ3)")
+
+k_opt <- 3
+
+# 6. Final K-means --------------------------------------------------------
+
+set.seed(123)
+km_fit <- kmeans(solar_scaled, centers = k_opt, nstart = 25)
+
+solar_clustered <- solar[rownames(solar_num), ]
+solar_clustered$cluster_k <- factor(km_fit$cluster)
+
+# 7. Inspect clusters ----------------------------------------------------
+
+cat("Cluster sizes:\n")
+print(table(solar_clustered$cluster_k))
+
+cat("\nCluster centers (standardized scale):\n")
+print(km_fit$centers)
+
+centers_unscaled <- sweep(km_fit$centers,
+                          2, attr(solar_scaled, "scaled:scale"), `*`)
+centers_unscaled <- sweep(centers_unscaled,
+                          2, attr(solar_scaled, "scaled:center"), `+`)
+
+cat("\nCluster centers (original scale for size/shape/distance):\n")
+print(centers_unscaled)
+
+# 8. PCA-based 2D visualization ------------------------------------------
+
+pca <- prcomp(solar_scaled, center = FALSE, scale. = FALSE)
+
+pca_df <- data.frame(PC1 = pca$x[, 1],
+                     PC2 = pca$x[, 2],
+                     cluster = solar_clustered$cluster_k)
+
+p <- ggplot(pca_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(alpha = 0.7, size = 1.8) +
+  scale_color_brewer(palette = "Set1") +
+  labs(title = paste("K-means Clusters on Solar Installations (k =", k_opt, ")"),
+       x = "PC1",
+       y = "PC2",
+       color = "Cluster") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "right")
+
+interactive_plot <- ggplotly(p)
+
+# Save interactive PCA cluster plot into assets ---------------------------
+
+dir.create("assets", showWarnings = FALSE)
+
+saveWidget(
+  widget        = interactive_plot,
+  file          = "assets/rq3_kmeans_pca_clusters.html",
+  selfcontained = TRUE
+)
+
+# 9. Numeric summary by cluster ------------------------------------------
+
+cluster_summary <- aggregate(
+  solar_num,
+  by = list(cluster = solar_clustered$cluster_k),
+  FUN = mean
+)
+
+cat("\nCluster means for size/shape/distance variables:\n")
+print(cluster_summary)
+
+cluster_acres <- aggregate(
+  solar_num[, "acres", drop = FALSE],
+  by = list(cluster = solar_clustered$cluster_k),
+  FUN = function(x) c(min = min(x), median = median(x), max = max(x))
+)
+
+cat("\nAcres distribution within each cluster (min / median / max):\n")
+print(cluster_acres)

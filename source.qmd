@@ -1,0 +1,391 @@
+---
+title: "Project Source Codes"
+---
+
+**Visualization 1**
+
+```{r}
+# Load required libraries
+library(tidyverse)
+library(plotly)
+library(factoextra)
+
+# Load dataset
+data <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv", header = TRUE)
+
+# Scatter Plot
+p1 <- ggplot(data, aes(x = distance_to_substation__miles__caiso,
+                       y = acres,
+                       color = urban_or_rural)) +
+  geom_point(alpha = 0.75, size = 3) +
+  scale_color_manual(values = c("Urban" = "#E41A1C",
+                                "Rural" = "#377EB8")) +
+  labs(
+    title = "Acres vs Distance to CAISO Substation",
+    x = "Distance to Substation (Miles)",
+    y = "Solar Footprint Area (Acres)",
+    color = "Location Type"
+  ) +
+  theme_minimal()
+
+ggplotly(p1)
+
+```
+
+**Visualization 2**
+
+```{r}
+#  Average Acres by Installation Type
+
+avg_data <- data %>%
+  group_by(install_type) %>%
+  summarise(mean_acres = mean(acres, na.rm = TRUE))
+
+p2_alt3 <- ggplot(avg_data, aes(x = install_type,
+                               y = mean_acres,
+                               fill = install_type)) +
+  geom_col(alpha = 0.85) +
+  labs(
+    title = "Average Solar Footprint Size by Installation Type",
+    x = "Installation Type",
+    y = "Average Acres"
+  ) +
+  theme_minimal() +
+  scale_fill_manual(values = c("#984ea3", "#ff7f00", "#4daf4a"))
+
+ggplotly(p2_alt3)
+
+```
+
+**Visualization 3**
+
+```{r}
+# Interactive Proportional Bar Chart  
+
+
+p1 <- ggplot(data,
+             aes(x = install_type, fill = urban_or_rural)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Share of Urban vs Rural by Installation Type",
+    x = "Installation Type",
+    y = "Proportion",
+    fill = "Location"
+  ) +
+  theme_minimal()
+
+ggplotly(p1)
+
+```
+
+**Model 1**
+
+```{r, eval=FALSE}
+
+# Libraries
+library(dplyr)
+library(caret)
+library(randomForest)
+library(ggplot2)
+library(plotly)
+
+# Load data 
+df <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv",
+               stringsAsFactors = FALSE)
+
+
+str(df)
+
+# Define X (predictors) and y (target) 
+
+df_model <- df %>%
+  select(
+    -objectid,
+    -shape__area,
+    -shape__length
+  )
+
+# Target variable
+y <- df_model$acres
+
+# Predictor variables
+X <- df_model %>% select(-acres)
+
+# Convert character columns to factors 
+char_cols <- sapply(X, is.character)
+X[char_cols] <- lapply(X[char_cols], factor)
+
+# Dummy-encode categorical variables 
+dummies <- dummyVars(~ ., data = X)
+X_transformed <- predict(dummies, newdata = X)
+X_transformed <- as.data.frame(X_transformed)
+
+# Train Random Forest Regressor
+set.seed(42)
+rf_reg <- randomForest(
+  x = X_transformed,
+  y = y,
+  ntree = 500,
+  mtry = floor(sqrt(ncol(X_transformed))),
+  importance = TRUE
+)
+
+print(rf_reg)
+
+# Feature importance 
+imp <- importance(rf_reg, type = 1)
+importance_df <- as.data.frame(imp)
+importance_df$Feature <- rownames(importance_df)
+
+importance_top <- importance_df %>%
+  arrange(desc(`%IncMSE`)) %>%
+  head(15)
+
+print(importance_top)
+
+# Plot top 15 feature importances 
+p_imp <- ggplot(
+  importance_top,
+  aes(x = reorder(Feature, `%IncMSE`), y = `%IncMSE`)
+) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Top 15 Feature Importances – Predicting Acres",
+    x = "Feature",
+    y = "Importance (%IncMSE)"
+  ) +
+  theme_minimal(base_size = 14)  
+
+# Interactive Plot
+ggplotly(p_imp)
+
+```
+
+**Model 2**
+
+```{r, eval=FALSE}
+library(dplyr)
+library(caret)
+library(randomForest)
+library(ggplot2)
+library(plotly)   
+
+# Load data
+df <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv",
+               stringsAsFactors = FALSE)
+
+# 2. Prepare predictors and target
+df_model <- df %>%
+  select(
+    -objectid,
+    -shape__area,
+    -shape__length
+  )
+
+# Target is a factor (classification: Ground / Parking / Rooftop)
+df_model$install_type <- factor(df_model$install_type)
+
+# Predictors
+X <- df_model %>% select(-install_type)
+y <- df_model$install_type
+
+# Convert character predictors to factors
+char_cols <- sapply(X, is.character)
+X[char_cols] <- lapply(X[char_cols], factor)
+
+# Train/test split 
+set.seed(42)
+idx <- createDataPartition(y, p = 0.8, list = FALSE)
+X_train <- X[idx, ]
+X_test  <- X[-idx, ]
+y_train <- y[idx]
+y_test  <- y[-idx]
+
+# Dummy-encode predictors 
+dummies <- dummyVars(~ ., data = X_train)
+X_train_mat <- predict(dummies, newdata = X_train)
+X_test_mat  <- predict(dummies, newdata = X_test)
+
+X_train_mat <- as.data.frame(X_train_mat)
+X_test_mat  <- as.data.frame(X_test_mat)
+
+# Random Forest CLASSIFIER 
+set.seed(42)
+rf_cls <- randomForest(
+  x          = X_train_mat,
+  y          = y_train,
+  ntree      = 500,
+  mtry       = floor(sqrt(ncol(X_train_mat))),
+  importance = TRUE
+)
+
+print(rf_cls)
+
+# 6. Confusion matrix on test set
+y_pred <- predict(rf_cls, newdata = X_test_mat)
+conf_mat <- confusionMatrix(y_pred, y_test)
+print(conf_mat)
+
+# Top 15 variable importances 
+imp <- importance(rf_cls)                 
+imp_df <- as.data.frame(imp)
+imp_df$Feature <- rownames(imp_df)
+
+top15 <- imp_df %>%
+  arrange(desc(MeanDecreaseGini)) %>%
+  head(15)
+
+print(top15)
+
+p_imp2 <- ggplot(top15,
+                 aes(x = reorder(Feature, MeanDecreaseGini),
+                     y = MeanDecreaseGini)) +
+  geom_col(fill = "orchid3") +
+  coord_flip() +
+  labs(
+    title = "Top 15 Feature Importances – Install Type",
+    x     = "Feature",
+    y     = "Importance (Mean Decrease Gini)"
+  ) +
+  theme_minimal(base_size = 14)  
+
+# interactive plot
+ggplotly(p_imp2)
+```
+
+**Model 3**
+
+```{r, eval=FALSE}
+
+
+
+rm(list = ls())
+
+# Load packages
+library(ggplot2)
+library(RColorBrewer)
+library(plotly)
+library(htmlwidgets)
+
+#  Load data 
+
+solar <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv")
+
+str(solar)  # check columns
+
+# Select numeric clustering features 
+
+numeric_vars <- c("acres",
+                  "distance_to_substation__miles__gtet_100_max_voltage",
+                  "distance_to_substation__miles__caiso",
+                  "shape__area",
+                  "shape__length")
+
+solar_num <- solar[, numeric_vars]
+
+# Remove rows with any NA in these columns
+solar_num <- na.omit(solar_num)
+
+#  Standardize features -------------------------------------------------
+
+solar_scaled <- scale(solar_num)
+
+#  Elbow method to choose k --------------------------------------------
+
+set.seed(123)
+
+max_k <- 10
+wss <- numeric(max_k)
+
+for (k in 1:max_k) {
+  km_tmp <- kmeans(solar_scaled, centers = k, nstart = 25)
+  wss[k] <- km_tmp$tot.withinss
+}
+
+plot(1:max_k, wss, type = "b",
+     xlab = "Number of clusters (k)",
+     ylab = "Total within-cluster sum of squares",
+     main = "Elbow Plot for K-means (RQ3)")
+
+# Choose k based on elbow (example: k = 3)
+k_opt <- 3
+
+#  Fit final K-means model ---------------------------------------------
+
+set.seed(123)
+km_fit <- kmeans(solar_scaled, centers = k_opt, nstart = 25)
+
+# Add cluster labels back to original data rows used in clustering
+solar_clustered <- solar[rownames(solar_num), ]
+solar_clustered$cluster_k <- factor(km_fit$cluster)
+
+#  Inspect clusters 
+
+cat("Cluster sizes:\n")
+print(table(solar_clustered$cluster_k))
+
+# Centers in standardized scale
+cat("\nCluster centers (standardized scale):\n")
+print(km_fit$centers)
+
+# Centers back on original scale 
+centers_unscaled <- sweep(km_fit$centers,
+                          2, attr(solar_scaled, "scaled:scale"), ⁠ * ⁠)
+centers_unscaled <- sweep(centers_unscaled,
+                          2, attr(solar_scaled, "scaled:center"), ⁠ + ⁠)
+
+cat("\nCluster centers (original scale for size/shape/distance):\n")
+print(centers_unscaled)
+
+#  PCA-based 2D visualization 
+
+pca <- prcomp(solar_scaled, center = FALSE, scale. = FALSE)
+
+pca_df <- data.frame(PC1 = pca$x[, 1],
+                     PC2 = pca$x[, 2],
+                     cluster = solar_clustered$cluster_k)
+
+# Static ggplot
+p <- ggplot(pca_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(alpha = 0.7, size = 1.8) +
+  scale_color_brewer(palette = "Set1") +  # or "Dark2"/"Set2"
+  labs(title = paste("K-means Clusters on Solar Installations (k =", k_opt, ")"),
+       x = "PC1",
+       y = "PC2",
+       color = "Cluster") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "right")
+
+# Interactive version
+interactive_plot <- ggplotly(p)
+
+
+interactive_plot
+
+# Save interactive PCA cluster 
+saveWidget(interactive_plot,
+           file = "RQ3_kmeans_pca_clusters.html",
+           selfcontained = TRUE)
+
+#  Numeric summary by cluster 
+
+cluster_summary <- aggregate(
+  solar_num,
+  by = list(cluster = solar_clustered$cluster_k),
+  FUN = mean
+)
+
+cat("\nCluster means for size/shape/distance variables:\n")
+print(cluster_summary)
+
+# Acres distribution within each cluster (min/median/max)
+cluster_acres <- aggregate(
+  solar_num[, "acres", drop = FALSE],
+  by = list(cluster = solar_clustered$cluster_k),
+  FUN = function(x) c(min = min(x), median = median(x), max = max(x))
+)
+
+cat("\nAcres distribution within each cluster (min / median / max):\n")
+print(cluster_acres)
+```

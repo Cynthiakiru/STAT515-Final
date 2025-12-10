@@ -1,0 +1,142 @@
+---
+title: "Visualizations"
+---
+
+[**DATA EXPLORATION**]{.underline}
+
+The dataset was cleaned and organized first and then an exploratory analysis was carried out to discover the structural patterns and the main relationships among the solar installations. The final dataset was a combination of heterogenous categorical variables that described the installation environment such as Install Type, Urban or Rural Classification, Combined Class, and Technoeconomic Intersection; and numerical values that included acreage, substation distances, voltage percentile rankings, and geospatial shape metrics.
+
+The distribution of the Acres variable disclosed that most records were of small-scale rooftop systems taking up minimum land area and at the same time a small part large, utility-style installations occupying several acres. This variety shows that counties of California have residential, commercial, and grid-scale systems mixed up together. When grid-related variables were explored different levels of grid accessibility and hosting capacity across regions were suggested by the meaningful variation in Distance to Substation (Miles) and GTET/CAISO Voltage Percentile values. Installations in urban counties like Alameda and Santa Clara usually had shorter distances to substations whereas rural counties showed greater variability reflecting differences in the density of grid infrastructure. Quite a few installations that were categorized as "Within" the technoeconomic intersection were linked to higher voltage percentile values, thus indicating more favorable grid conditions for interconnection.
+
+Correlation analysis among numerical variables disclosed strong correlations between Acres, Shape\_\_Area, and Shape\_\_Length which were expected for land-based systems, and moderate associations among the different distance-to-substation metrics. The correlations mentioned indicate that the dataset reflects stable spatial and infrastructural trends. Even though the dataset lacks real-time energy output or environmental factors like the reference telemarketing dataset which contained campaign or demographic variables, the exploratory results unambiguously point out the geographical and grid attributes that might be very important in solar siting feasibility and system potential. This preliminary analysis steered the choice of pertinent characteristics for the visualization and modeling phases.
+
+[**VISUALISATIONS**]{.underline}
+
+Visualizations are the major means through which to get an insight into the solar installation datasets the spatial, locational, and size-based patterns in them. They also indicate the connection between installation type, area characteristics (urban vs rural), and system size or area coverage. Starting from the cleaned and organized solar footprint dataset, we made many visualizations to give an account of the trends of the installation, the distance factors, and the distribution of the spatial footprint to come up with significant insights.
+
+For visualization purposes, categorical variables like installation type and location type got the proper encoding, while numerical variables such as distance to CAISO substation and solar footprint area (acres) were made comparable through standardization. The aim was to visualize the motion of installation across both the categorical and continuous parameters.
+
+The following visualizations were emphasized in order to give better interpretation and understanding of the dataset:
+
+[Scatter Plot (Acres vs Distance to CAISO Substation)]{.underline}
+
+The scatter plot shows the solar footprint area and the spotted substation male-warp, and they are colored according to the type of the locations. The installations in the rural areas (blue) are widely scattered and they also occupy larger areas even when they are farther away from the substations. The opposite is the case for the installations in urban areas (red): they are tightly packed around the point where the axes meet, which is characterized by small footprints and very short distance. The whole situation points out that the setting of solar power plants in cities is mainly restricted by the proximity to the necessary infrastructure and by the lack of land.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Load required libraries
+library(tidyverse)
+library(plotly)
+library(factoextra)
+
+# Load dataset
+data <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv", header = TRUE)
+
+# Scatter Plot
+p1 <- ggplot(data, aes(x = distance_to_substation__miles__caiso,
+                       y = acres,
+                       color = urban_or_rural)) +
+  geom_point(alpha = 0.75, size = 3) +
+  scale_color_manual(values = c("Urban" = "#E41A1C",
+                                "Rural" = "#377EB8")) +
+  labs(
+    title = "Acres vs Distance to CAISO Substation",
+    x = "Distance to Substation (Miles)",
+    y = "Solar Footprint Area (Acres)",
+    color = "Location Type"
+  ) +
+  theme_minimal()
+
+ggplotly(p1)
+
+```
+
+[Bar Chart (Average Solar Footprint Size by Installation Type)]{.underline}
+
+The average solar footprint size of each installation type had been calculated and represented by a bar chart. Ground-mounted systems show mean footprint sizes of approximately 65 acres, which is very high compared to the much lower averages for parking and rooftop systems. This fact serves as additional verification of the large-scale nature of ground installations relative to the more space-constrained rooftop and parking installations.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Interactive Column Chart: Average Acres by Installation Type
+
+avg_data <- data %>%
+  group_by(install_type) %>%
+  summarise(mean_acres = mean(acres, na.rm = TRUE))
+
+p2_alt3 <- ggplot(avg_data, aes(x = install_type,
+                               y = mean_acres,
+                               fill = install_type)) +
+  geom_col(alpha = 0.85) +
+  labs(
+    title = "Average Solar Footprint Size by Installation Type",
+    x = "Installation Type",
+    y = "Average Acres"
+  ) +
+  theme_minimal() +
+  scale_fill_manual(values = c("#984ea3", "#ff7f00", "#4daf4a"))
+
+ggplotly(p2_alt3)
+
+```
+
+[Stacked Bar Chart (Share of Urban vs Rural by Installation Type)]{.underline}
+
+A stacked bar chart was made for an analysis of the number of installations situated in urban areas, versus the number of installations in rural areas, with each installation type (Ground, Parking, and Rooftop) serving as a parameter. The outcomes are clear — Ground is mainly used in rural lands, while Parking and Rooftop systems are predominantly found in the urban zones. This visualization emphasizes the difference in location practices, where larger-scale ground installations are usually done in the outer parts of cities that require more land.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Interactive Proportional Bar Chart  
+# Share of Urban vs Rural by Installation Type
+
+p1 <- ggplot(data,
+             aes(x = install_type, fill = urban_or_rural)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Share of Urban vs Rural by Installation Type",
+    x = "Installation Type",
+    y = "Proportion",
+    fill = "Location"
+  ) +
+  theme_minimal()
+
+ggplotly(p1)
+
+```
+
+[Scatter Plot (Shape Area vs Distance to CAISO Substation by Installation Type)]{.underline}
+
+The different solar system footprints can be seen on a logarithmic distance scale to the substation and by colors corresponding to the installation type. No doubt ground-mounted (red) systems have the largest area among the others demonstrating once again that these are utility-scale projects sometimes located far away from substations. Conversely parking (green) and rooftop (blue) systems have very small and tightly clustered area(s) near the substations which is typical of distributed or onsite generation systems.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+p_loglog <- ggplot(data,
+                   aes(x = distance_to_substation__miles__caiso,
+                       y = shape__area,
+                       color = install_type)) +
+  geom_point(alpha = 0.6, size = 2) +
+  scale_x_continuous(trans = "log10") +
+  scale_y_continuous(trans = "log10") +
+  labs(
+    title = "Shape Area vs Distance to CAISO Substation by Installation Type",
+    x = "Distance to Substation (Miles, log scale)",
+    y = "Shape Area (log scale)",
+    color = "Installation Type"
+  ) +
+  theme_minimal()
+
+interactive_loglog <- ggplotly(p_loglog)
+interactive_loglog
+
+```

@@ -1,0 +1,82 @@
+#-----------------------------------------------------------
+# RQ1 — Predicting Acres with Random Forest
+#-----------------------------------------------------------
+
+# 0. Libraries --------------------------------------------------------------
+library(dplyr)
+library(caret)
+library(randomForest)
+library(ggplot2)
+library(plotly)   # added for interactivity
+
+# 1. Load data --------------------------------------------------------------
+df <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv",
+               stringsAsFactors = FALSE)
+
+# Quick check of columns
+str(df)
+
+# 2. Define X (predictors) and y (target) -----------------------------------
+# Drop ID/geometry columns that are not useful predictors
+df_model <- df %>%
+  select(
+    -objectid,
+    -shape__area,
+    -shape__length
+  )
+
+# Target: acres
+y <- df_model$acres
+
+# Predictors: everything except acres
+X <- df_model %>% select(-acres)
+
+# 3. Convert character columns to factors -----------------------------------
+char_cols <- sapply(X, is.character)
+X[char_cols] <- lapply(X[char_cols], factor)
+
+# 4. Dummy-encode categorical variables -------------------------------------
+dummies <- dummyVars(~ ., data = X)
+X_transformed <- predict(dummies, newdata = X)
+X_transformed <- as.data.frame(X_transformed)
+
+# 5. Train Random Forest Regressor ------------------------------------------
+set.seed(42)
+
+rf_reg <- randomForest(
+  x          = X_transformed,
+  y          = y,
+  ntree      = 500,    # you can adjust (e.g., 200–1000)
+  mtry       = floor(sqrt(ncol(X_transformed))), # common default
+  importance = TRUE
+)
+
+print(rf_reg)
+
+# 6. Feature importance (%IncMSE) -------------------------------------------
+imp <- importance(rf_reg, type = 1)  # %IncMSE
+importance_df <- as.data.frame(imp)
+importance_df$Feature <- rownames(importance_df)
+
+importance_top <- importance_df %>%
+  arrange(desc(`%IncMSE`)) %>%
+  head(15)
+
+print(importance_top)
+
+# 7. Plot top 15 feature importances (interactive) --------------------------
+p_imp <- ggplot(importance_top,
+                aes(x = reorder(Feature, `%IncMSE`),
+                    y = `%IncMSE`)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 15 Feature Importances – Predicting Acres",
+    x     = "Feature",
+    y     = "Importance (%IncMSE)"
+  ) +
+  theme_minimal()
+
+# Make the importance plot interactive
+ggplotly(p_imp)
+

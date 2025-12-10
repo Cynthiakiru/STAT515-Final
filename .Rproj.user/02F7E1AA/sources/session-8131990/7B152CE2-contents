@@ -1,0 +1,17 @@
+---
+title: "Modeling"
+---
+
+**MODEL BUILDING**
+
+[**Random Forest Regression**]{.underline}
+
+In order to foresee the land area (Acres) that each solar installation would take up, a Random Forest regression model was created taking into account all the variables associated with the site, geometry, and the installation level, etc. The strong nonlinear variation of the dataset was the reason for adopting this method, which included very small rooftop installations on one end and very large solar farms on the other. The predictors were a combination of categorical and numeric variables, with natural multicollinearity present—especially among distance and shape metrics. The nondeterministic nature of Random Forest regression is a great fit because it brings out automatic capturing of nonlinear relationships, interactions between variables, and complex structures that traditional linear models find difficult to represent. The coming up with the model included forming a predictor matrix with all variables except Acre, which is the dependent variable, changing all categorical variables into indicator variables, dividing the dataset into training and testing sets with a ratio of 80/20, and then fitting a Random Forest model which consisted of numerous decision trees. The model, by taking the average of predictions from these trees, develops stable patterns that are easy for it to generalize and, hence, reduces the risk of overfitting.
+
+[**Random Forest Classification**]{.underline}
+
+A Random Forest classification model able to separate solar installations into Ground, Parking, or Rooftop types was constructed using all relevant physical, spatial, and geometric predictors. Since the type of installation is a categorical event with three separate classes, it becomes the modeling case for complex and nonlinear boundaries—such as the margins of distinguishing vast, oddly shaped ground systems from tiny rooftop units. The data was then partitioned into a training set and a testing set, and the classification model was developed based on the complete range of predictors. Not only did Random Forest stand out for its capability to process mixed data types, but also for its resistance to the impact of noisy features and class imbalance as a whole. The model through its ensemble of decision trees, learns the most effective decision boundaries that differentiate the three installation categories by feature analysis of differences in Acres, Shape_Area, and other spatial characteristics across system types.
+
+[**K-Means Clustering**]{.underline}
+
+To identify solar installations that share some characteristics naturally, a k-means clustering model was implemented using the most relevant physical characteristics, including Acres, Shape Area, and Shape Length. K-means is an unsupervised-learning technique that divides the data into clusters by maximizing the distance between the points and their corresponding cluster centers. Before fitting the model, missing values were handled, and numerical variables were standardized so that features would have equal impact. The best number of clusters was determined through the Elbow Method, which shows how for the increase in the number of clusters the sum of squares for the within-cluster decreases. A definitive elbow at k = 3 indicated three meaningful groups and thus the final model was fitted. The resulting clusters refer to different installation categories: small rooftop systems, medium-sized installations, and large ground-mounted arrays.

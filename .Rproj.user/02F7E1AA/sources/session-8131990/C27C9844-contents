@@ -1,0 +1,41 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "STAT515 FINAL PROJECT"
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "About"
+        href: about.qmd
+      - text: "Dataset"
+        href: dataset.qmd
+      - text: "Visualizations"
+        href: visualization.qmd
+      - text: "Data Modeling"
+        href: modeling.qmd
+      - text: "Model evaluation"
+        href: evaluation.qmd
+      - text: "Limitations"
+        href: limitations.qmd
+      - text: "Conclusion"
+        href: conclusion.qmd
+      - text: "Source"
+        href: source.qmd
+      - text: "References"
+        href: references.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: styles.css
+    toc: true
+
+resources:
+  - assets/**
+
+editor: visual

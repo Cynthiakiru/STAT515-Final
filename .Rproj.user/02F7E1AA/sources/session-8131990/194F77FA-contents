@@ -1,0 +1,37 @@
+---
+title: "STAT-515 MID-PROJECT"
+---
+
+[**Welcome to the Global Emigration Data Visualization!**]{.underline}
+
+Understanding Global Emigration Trends (1990–2024) Migration remains one of the main features of these interconnected worlds. It shapes the characteristics of society, economy, and culture. Millions of people currently move across borders every year for better opportunities, safety, or stability. This project presents ergonomic visualization of global emigration flows from 1990 to 2024 and the hypothesis of the countries and regions most affected by emigration flows.
+
+[**Key Insights**]{.underline}
+
+[**Global Trends**]{.underline}
+
+The data portrays significant fluctuations in emigration volume over time, with sharp increases during periods of political instability and economic change: Afghanistan, Syria, and Mexico all witness significant spikes during mass migration, whether due to conflicts or trends of labor migration.\
+\
+[**Regional Variations**]{.underline}
+
+By contrasting continents and income groups, the project attempts to investigate the differences in migration pattern between developing and developed regions. Thus, South Asia and Sub-Saharan Africa exhibit high outbound migration rates over the past three decades.
+
+[**Demographic Focus**]{.underline}
+
+While this data-set covers total emigrants, further data could be supportive for understanding age, sex, and economic background, so policymakers can address some of the root causes.
+
+[**Visuals Improvement**]{.underline}
+
+The previous static visuals have mostly suffered from clarity issues and scale representation. The improved visuals provide interactivity by means of world maps, time-series charts, and bar graphs while keeping the data simple and engaging.
+
+Visualizations Global Emigration Map (1990–2020): An interactive map of total emigrants by country showing migration hotspots.
+
+Yearly Trends (1990–2020): Line graph showing increasing or declining global emigration by decades.
+
+Top Emigrant Countries: Bar chart ranking countries with the highest number of emigrants for a given year.
+
+Regional Comparison: Comparative graphs showing migration intensity by continent or region.
+
+[**Objective**]{.underline}
+
+This project aims to clearly present migration statistics and promote understanding of the social, political, and economic factors that drive global movement. By visualizing these trends, we can better understand how migration shapes the modern world and guide future policy and humanitarian planning.

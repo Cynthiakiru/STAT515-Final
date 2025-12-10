@@ -1,0 +1,53 @@
+---
+title: "Model Evaluation"
+---
+
+**1.** **What factors best predict the size of a solar footprint (Acres) in California?**
+
+**The Random Forest regression model**, which was created to predict the number of acres, verified its strong performance through out-of-bag (OOB) error and variance explained measures. The model was built with all engineered predictors—namely, installation characteristics, spatial variables, and distance-based measures—and it was able to perform OOB mean squared error and the predicted acreage values were very close to the observed data. The percentage of variance that the model could explain is a further confirmation that a significant part of the variability in the acres outcome is drawn from the combined effects of the predictors. The feature importance scores based on %IncMSE draw attention to the variables that have the strongest impact on land area; for instance, the distance_to_substation, urban_rural_classification, install_type, and various geographic properties are the ones with the most significant increases in prediction error when their values are mixed, thus confirming their crucial role in footprint size explaining. The interactive importance visualization goes one step further to confirm these results by depicting which variables are of great importance to the model accuracy very vividly. All in all, the assessment suggests that the Random Forest model is a dependable and well-generalizing method for estimating the land area based on installation and spatial characteristics.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+htmltools::tags$iframe(
+src = "assets/rf_feature_importance.html",
+width = "100%",
+height = "600px",
+style = "border:none;"
+)
+```
+
+**2.** **Can the type of solar installation (Ground, Parking, Rooftop) be predicted based on geographic and infrastructure characteristics?**
+
+**The Random Forest classifier** that was designed to estimate the ground, parking, or rooftop install type provided strong and stable predictions as per the test-set evaluation. The model was built upon a dataset that was split into 80% for training and 20% for testing and underwent full dummy encoding. The accuracy of the model's predictions based on the comparison of y_pred and y_test confusion matrix was at the highest level. The accuracy statistics for the whole and each class show that the classifier can be trusted to differentiate correctly between the installation categories, with the misclassifications primarily happening among classes that have either overlapping physical or spatial characteristics. The MeanDecreaseGini importance scores also stress the most influential predictors in the classification: land characteristics, spatial attributes, and distances to infrastructure were the variables that contributed most to the decrease in node impurity when they were included, thus making them crucial for the installation types differentiation. The variable-importance visualization shows that a few factors are the most important in the model's decision-making. All in all, the assessment indicates that the Random Forest classifier can recognize the data's underlying pattern and thus serves as a powerful tool to classify the installation type based on the geographic, physical, and contextual project characteristics.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+htmltools::tags$iframe(
+src = "assets/rf_installtype_importance.html",
+width = "100%",
+height = "600px",
+style = "border:none;"
+)
+```
+
+**3.** **Are there natural clusters of solar installations based on size, shape, and distance to substations?**
+
+**The K-means algorithm** was applied to the standardized variables- acres, distance_to_substation\_\_miles\_\_gtet_100_max_voltage, distance_to_substation\_\_miles\_\_caiso, shape\_\_area, and shape\_\_length- after discarding all the rows with missing data. The Elbow Plot drawn out of the vector wss displayed a sharp turning point at k = 3, which suggests that three clusters give the best tradeoff between compactness and parsimony. The final K-means solution (km_fit) formed well-separated groups, which was supported by the cluster membership vector (km_fit\$cluster) and the distribution of observation counts in the table(solar_clustered\$cluster_k) output. Analysis of the cluster centers on both the standardized scale (km_fit\$centers) and the unstandardized scale (centers_unscaled) shows that there are significant differences among the groups, with one cluster consisting of small, compact rooftop-type systems, a second consisting of mid-sized or moderately elongated installations, and a third consisting of very large systems characterized by high acres, shape\_\_area, and shape\_\_length values. The PCA visualization further supports the separation, as the clusters occupy separate areas in the two-dimensional space that has been reduced, indicating that the variables selected indeed represent natural patterns that cut across different installation sizes and layouts. All of these evaluation steps lead to the conclusion that the K-means model has successfully managed to discern and interpret clusters that are coherent and consistent with the actual differences in solar installation characteristics.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+htmltools::tags$iframe(
+src = "assets/rq3_kmeans_pca_clusters.html",
+width = "100%",
+height = "600px",
+style = "border:none;"
+)
+```

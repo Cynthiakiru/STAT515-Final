@@ -1,0 +1,39 @@
+---
+title: "Modeling and Understanding Solar Infrastructure Patterns in California"
+---
+
+[**INTRODUCTION**]{.underline}
+
+Solar power has been one of the most significant renewable energy resources, and it is necessary to comprehend what factors affect its production for the purposes of forecasting, operational efficiency, and energy planning over the long run. In this project, we examined the solar energy production dataset that comprised every detailed measurement taken from a working solar photovoltaic (PV) system. The dataset comprises various variables that are power generation values (DC power, AC power, total energy output), environmental and meteorological conditions (irradiance, ambient temperature, module temperature), system-related indicators, and time-based variables (hour, day, month, season).
+
+[**PROJECT GOAL**]{.underline}
+
+This project's main goal is to discover the impact of different environmental and operational factors on the solar energy production and to create predictive statistical models that can assess the output for different conditions. The solar energy output is unpredictable by nature and is simultaneously impacted by the aspects that follow a predictable trend (e.g., time of day and season) and environmental factors that are hard to predict (e.g., cloud cover or temperature changes). Hence, the method used for modeling must be very effective; it should be able to capture non-linear relationships, variable interactions, and the trend based on time.
+
+[**OBJECTIVES**]{.underline}
+
+-   Analyze the influence of geographic, environmental, and infrastructural factors on solar installation patterns in California.
+
+-   Develop predictive models to estimate the size of the solar footprint and classify types of installation using Random Forest algorithms.
+
+-   Find inherent clusters of solar installations using K-Means clustering.
+
+-   Visualize the spatial relationships and statistics between solar system characteristics and location properties.
+
+-   These data-driven insights can be used to support infrastructure planning and grid integration for solar power.
+
+-   Wipe out, preprocess, and treat data, which can lead to them being misleading for modeling and interpretation.
+
+-   Perform a thorough analysis of how the key predictors affecting solar deployment perform.
+
+-   Identify regional constraints and suggest improvements for broader renewable energy modeling.
+
+[**RESEARCH QUESTIONS**]{.underline}
+
+Based on our dataset and project objectives, we explored the following research questions:
+
+1.  What factors best predict the size of a solar footprint (Acres) in California?
+
+2.  Can the type of solar installation (Ground, Parking, Rooftop) be predicted based on geographic and infrastructure characteristics?
+
+3.  Are there natural clusters of solar installations based on size, shape, and distance to substations?

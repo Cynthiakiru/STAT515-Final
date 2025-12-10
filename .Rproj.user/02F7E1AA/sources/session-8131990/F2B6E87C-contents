@@ -1,0 +1,96 @@
+library(dplyr)
+library(caret)
+library(randomForest)
+library(ggplot2)
+library(plotly)
+library(htmlwidgets)
+
+# 1. Load data --------------------------------------------------------------
+df <- read.csv("/Users/cynthiak/Downloads/Cleaned_Solar_Footprints.csv",
+               stringsAsFactors = FALSE)
+
+# 2. Prepare predictors and target -----------------------------------------
+df_model <- df %>%
+  select(
+    -objectid,
+    -shape__area,
+    -shape__length
+  )
+
+# Target is a factor (classification: Ground / Parking / Rooftop)
+df_model$install_type <- factor(df_model$install_type)
+
+# Predictors
+X <- df_model %>% select(-install_type)
+y <- df_model$install_type
+
+# Convert character predictors to factors
+char_cols <- sapply(X, is.character)
+X[char_cols] <- lapply(X[char_cols], factor)
+
+# 3. Train/test split -------------------------------------------------------
+set.seed(42)
+idx <- createDataPartition(y, p = 0.8, list = FALSE)
+X_train <- X[idx, ]
+X_test  <- X[-idx, ]
+y_train <- y[idx]
+y_test  <- y[-idx]
+
+# 4. Dummy-encode predictors -----------------------------------------------
+dummies <- dummyVars(~ ., data = X_train)
+X_train_mat <- predict(dummies, newdata = X_train)
+X_test_mat  <- predict(dummies, newdata = X_test)
+
+X_train_mat <- as.data.frame(X_train_mat)
+X_test_mat  <- as.data.frame(X_test_mat)
+
+# 5. Random Forest CLASSIFIER ----------------------------------------------
+set.seed(42)
+rf_cls <- randomForest(
+  x          = X_train_mat,
+  y          = y_train,
+  ntree      = 500,
+  mtry       = floor(sqrt(ncol(X_train_mat))),
+  importance = TRUE
+)
+
+print(rf_cls)
+
+# 6. Confusion matrix on test set -------------------------------------------
+y_pred <- predict(rf_cls, newdata = X_test_mat)
+conf_mat <- confusionMatrix(y_pred, y_test)
+print(conf_mat)
+
+# 7. Top 15 variable importances -------------------------------------------
+imp <- importance(rf_cls)
+imp_df <- as.data.frame(imp)
+imp_df$Feature <- rownames(imp_df)
+
+top15 <- imp_df %>%
+  arrange(desc(MeanDecreaseGini)) %>%
+  head(15)
+
+print(top15)
+
+p_imp2 <- ggplot(top15,
+                 aes(x = reorder(Feature, MeanDecreaseGini),
+                     y = MeanDecreaseGini)) +
+  geom_col(fill = "orchid3") +
+  coord_flip() +
+  labs(
+    title = "Top 15 Feature Importances – Install Type",
+    x     = "Feature",
+    y     = "Importance (Mean Decrease Gini)"
+  ) +
+  theme_minimal()
+
+# 8. Make interactive and save into assets ---------------------------------
+p_imp2_int <- ggplotly(p_imp2)
+
+dir.create("assets", showWarnings = FALSE)
+
+htmlwidgets::saveWidget(
+  widget        = p_imp2_int,
+  file          = "assets/rf_installtype_importance.html",
+  selfcontained = TRUE
+)

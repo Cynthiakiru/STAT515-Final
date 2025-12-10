@@ -1,0 +1,5 @@
+---
+title: "Limitations"
+---
+
+Furthermore, the clustering results were obtained merely by considering geometric and distance-related metrics. The consideration of economic and policy-related aspects might lead to a more comprehensive clustering of solar installations. The last limitation concerns the dataset's geographic coverage, which was restricted to California. This, in turn, limits the generalizability of the findings to areas that are characterized by different infrastructure, grid density, and land-use constraints. By incorporating real-time operational data, adopting more interpretable machine-learning models, and expanding the analysis to datasets across multiple states or even the whole country, future studies could certainly eliminate the outlined limitations.

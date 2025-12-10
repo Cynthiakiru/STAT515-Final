@@ -1,0 +1,13 @@
+---
+title: "References"
+---
+
+\[1\] National Renewable Energy Laboratory (NREL). (2023). Solar Photovoltaic System Modeling and Data Resources. Retrieved from <https://www.nrel.gov/solar/>
+
+\[2\] U.S. Department of Energy. (2024). Photovoltaic System Performance and Analysis Tools. Retrieved from <https://www.energy.gov/eere/solar>
+
+\[3\] California ISO (CAISO). (2023). Renewable Integration and Grid Operations Data. Retrieved from <https://www.caiso.com/>
+
+\[4\] U.S. Geological Survey (USGS). (2023). Geospatial Data and Mapping Resources for Renewable Energy. Retrieved from <https://www.usgs.gov/>
+
+I\[5\] International Renewable Energy Agency (IRENA). (2023). Global Solar Atlas and Data Tools. Retrieved from [https://www.irena.org](https://www.irena.org/)
